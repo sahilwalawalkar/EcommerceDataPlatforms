@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Olist E-Commerce Dashboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "a7d7a490-8da6-4d78-9b31-94b5d887c4ab"
+  }
+}

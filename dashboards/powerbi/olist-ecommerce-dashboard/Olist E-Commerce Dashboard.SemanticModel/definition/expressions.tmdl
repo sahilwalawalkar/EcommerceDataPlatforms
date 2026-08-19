@@ -1,0 +1,3 @@
+expression DataFolder = "F:/Projects/EcommerceDataPlatforms/dashboards/powerbi/olist-ecommerce-dashboard/data" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 69511fce-49bf-4bb8-9d74-e3e304e4c86c
+

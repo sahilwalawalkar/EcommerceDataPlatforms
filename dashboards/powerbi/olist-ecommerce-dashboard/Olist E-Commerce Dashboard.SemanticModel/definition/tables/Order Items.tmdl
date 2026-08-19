@@ -1,0 +1,147 @@
+/// One row per order item for product and seller analysis.
+table 'Order Items'
+	lineageTag: e3ce81fc-d538-4dd8-a083-d07e0f32f34a
+
+	/// Delivered item value including freight, designed for product and seller analysis.
+	measure 'Item GMV' = CALCULATE(SUM('Order Items'[Gross Merchandise Value]), KEEPFILTERS('Order Items'[Order Status] = "delivered"))
+		formatString: R$ #,##0.00
+		displayFolder: Sales
+		lineageTag: 016c3e78-dd1a-4308-8ade-130ea6eb53c0
+
+	/// Delivered item merchandise value excluding freight.
+	measure 'Item Product Sales' = CALCULATE(SUM('Order Items'[Product Sales]), KEEPFILTERS('Order Items'[Order Status] = "delivered"))
+		formatString: R$ #,##0.00
+		displayFolder: Sales
+		lineageTag: 309e8cb1-6e01-4b23-83fd-27243e90897c
+
+	/// Freight attached to delivered order items.
+	measure 'Item Freight Value' = CALCULATE(SUM('Order Items'[Freight Value]), KEEPFILTERS('Order Items'[Order Status] = "delivered"))
+		formatString: R$ #,##0.00
+		displayFolder: Sales
+		lineageTag: 7b5fd090-15bb-4474-9841-4255db9ba18a
+
+	/// Count of delivered order-item rows.
+	measure 'Items Sold' = CALCULATE(COUNTROWS('Order Items'), KEEPFILTERS('Order Items'[Order Status] = "delivered"))
+		formatString: #,##0
+		displayFolder: Volume
+		lineageTag: a8ae216e-9514-4010-9bba-805209dc2ded
+
+	/// Distinct delivered orders represented by the selected items.
+	measure 'Item Orders' = CALCULATE(DISTINCTCOUNT('Order Items'[Order ID]), KEEPFILTERS('Order Items'[Order Status] = "delivered"))
+		formatString: #,##0
+		displayFolder: Volume
+		lineageTag: ec94fd68-86ac-401d-ac42-491721172fae
+
+	/// Freight as a share of delivered item GMV.
+	measure 'Freight Share' = DIVIDE([Item Freight Value], [Item GMV])
+		formatString: 0.0%
+		displayFolder: Sales
+		lineageTag: 57334f2a-2865-422c-95d4-3704a35653d4
+
+	/// Average delivered GMV per item row.
+	measure 'Average Item Value' = DIVIDE([Item GMV], [Items Sold])
+		formatString: R$ #,##0.00
+		displayFolder: Sales
+		lineageTag: eb957351-5875-4eb0-8297-babd976c023c
+
+	/// Order identifier.
+	column 'Order ID'
+		dataType: string
+		isHidden
+		lineageTag: d78537ad-f54b-4292-9a4a-4489f25e81c5
+		summarizeBy: none
+		sourceColumn: order_id
+
+	/// Item sequence within an order.
+	column 'Order Item Number'
+		dataType: int64
+		lineageTag: 48fd995a-a0e9-4972-9c87-9c45c0ca9c27
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	/// Customer relationship key.
+	column 'Customer ID'
+		dataType: string
+		isHidden
+		lineageTag: 14a47d2f-543f-405c-b50d-7f7a91853603
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	/// Product relationship key.
+	column 'Product ID'
+		dataType: string
+		isHidden
+		lineageTag: ba49a4ef-5dab-46bc-8729-d28d55e228ee
+		summarizeBy: none
+		sourceColumn: product_id
+
+	/// Seller relationship key.
+	column 'Seller ID'
+		dataType: string
+		isHidden
+		lineageTag: a90935b2-b362-4b8d-ba91-10b0369aae98
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	/// Order purchase date.
+	column 'Purchase Date'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: af618709-7dc3-4fcd-ae62-21895fa22f3f
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Order-status relationship key.
+	column 'Order Status'
+		dataType: string
+		isHidden
+		lineageTag: f5cf9c16-4aeb-4b3f-b132-32aa01709802
+		summarizeBy: none
+		sourceColumn: order_status
+
+	/// Item merchandise value excluding freight.
+	column 'Product Sales'
+		dataType: double
+		isHidden
+		formatString: R$ #,##0.00
+		lineageTag: 7fb927a1-62fe-4532-bd88-0a81581c854f
+		summarizeBy: sum
+		sourceColumn: product_sales
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Item freight value.
+	column 'Freight Value'
+		dataType: double
+		isHidden
+		formatString: R$ #,##0.00
+		lineageTag: 015e07ce-73eb-423e-adee-2410a7592161
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Item product sales plus freight.
+	column 'Gross Merchandise Value'
+		dataType: double
+		isHidden
+		formatString: R$ #,##0.00
+		lineageTag: 178f8d9c-d08f-470c-8811-db260541d70c
+		summarizeBy: sum
+		sourceColumn: gross_merchandise_value
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Order Items' = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "/order_items.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"order_id", type text}, {"order_item_id", Int64.Type}, {"customer_unique_id", type text}, {"product_id", type text}, {"seller_id", type text}, {"purchase_date", type date}, {"order_status", type text}, {"product_sales", type number}, {"freight_value", type number}, {"gross_merchandise_value", type number}})
+				in
+					ChangedTypes
+

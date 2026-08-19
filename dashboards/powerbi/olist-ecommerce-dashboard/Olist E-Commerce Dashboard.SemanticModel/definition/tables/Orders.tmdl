@@ -1,0 +1,409 @@
+/// One row per order with sales, payment, delivery, and review outcomes.
+table Orders
+	lineageTag: 18ec73e1-ee87-405d-88f3-22b911e76d73
+
+	/// Delivered order value including freight; use as GMV rather than accounting revenue.
+	measure 'Delivered GMV' = CALCULATE(SUM('Orders'[Gross Merchandise Value]), KEEPFILTERS('Orders'[Is Delivered] = TRUE()))
+		formatString: R$ #,##0.00
+		displayFolder: Sales
+		lineageTag: 6d15f7ce-fe01-4aa5-a4bc-86ff27ac2946
+
+	/// Delivered merchandise value excluding freight.
+	measure 'Delivered Product Sales' = CALCULATE(SUM('Orders'[Product Sales]), KEEPFILTERS('Orders'[Is Delivered] = TRUE()))
+		formatString: R$ #,##0.00
+		displayFolder: Sales
+		lineageTag: 1a4e47d2-816d-4910-85cc-7da8e0026cf6
+
+	/// Freight charged on delivered orders.
+	measure 'Delivered Freight Value' = CALCULATE(SUM('Orders'[Freight Value]), KEEPFILTERS('Orders'[Is Delivered] = TRUE()))
+		formatString: R$ #,##0.00
+		displayFolder: Sales
+		lineageTag: 2380b9e1-19f0-4880-b616-c174988aae3a
+
+	/// Distinct orders in the current filter context.
+	measure 'All Orders' = DISTINCTCOUNT('Orders'[Order ID])
+		formatString: #,##0
+		displayFolder: Orders
+		lineageTag: 71588572-98aa-4549-b417-a15884820f29
+
+	/// Distinct delivered orders.
+	measure 'Delivered Orders' = CALCULATE(DISTINCTCOUNT('Orders'[Order ID]), KEEPFILTERS('Orders'[Is Delivered] = TRUE()))
+		formatString: #,##0
+		displayFolder: Orders
+		lineageTag: bca698ca-30db-4459-a35d-99582003dbc6
+
+	/// Distinct canceled orders.
+	measure 'Canceled Orders' = CALCULATE(DISTINCTCOUNT('Orders'[Order ID]), KEEPFILTERS('Orders'[Is Canceled] = TRUE()))
+		formatString: #,##0
+		displayFolder: Orders
+		lineageTag: 412a150b-73ad-4708-b878-44d0086a3758
+
+	/// Canceled orders divided by all orders.
+	measure 'Cancellation Rate' = DIVIDE([Canceled Orders], [All Orders])
+		formatString: 0.0%
+		displayFolder: Orders
+		lineageTag: 35b30803-c2ad-493d-95a6-1a9106f68e6b
+
+	/// Customers with at least one delivered order.
+	measure 'Unique Customers' = CALCULATE(DISTINCTCOUNT('Orders'[Customer ID]), KEEPFILTERS('Orders'[Is Delivered] = TRUE()))
+		formatString: #,##0
+		displayFolder: Customers
+		lineageTag: e897fb71-0293-4295-b068-0f843dc8e15c
+
+	/// Delivered GMV per delivered order.
+	measure 'Average Order Value' = DIVIDE([Delivered GMV], [Delivered Orders])
+		formatString: R$ #,##0.00
+		displayFolder: Sales
+		lineageTag: 99e4b81d-33cc-4b4c-91f0-e2274bc63695
+
+	/// Average review score for delivered orders with a review.
+	measure 'Delivered Review Score' = CALCULATE(AVERAGE('Orders'[Average Review Score]), KEEPFILTERS('Orders'[Is Delivered] = TRUE()))
+		formatString: 0.00
+		displayFolder: Experience
+		lineageTag: 1c538660-f330-43d9-bb94-3006ea6352da
+
+	/// Average days from purchase to customer delivery.
+	measure 'Average Delivery Days' = CALCULATE(AVERAGE('Orders'[Delivery Days]), KEEPFILTERS('Orders'[Is Delivered] = TRUE()))
+		formatString: 0.0
+		displayFolder: Experience
+		lineageTag: 0d2070b2-b242-43a1-8551-af91bbbace2b
+
+	/// Delivered orders arriving on or before the estimated date.
+	measure 'On-Time Orders' = CALCULATE(DISTINCTCOUNT('Orders'[Order ID]), KEEPFILTERS('Orders'[Is Delivered] = TRUE()), KEEPFILTERS('Orders'[Is On Time] = TRUE()))
+		formatString: #,##0
+		displayFolder: Experience
+		lineageTag: 19c7f8ab-de23-4e02-b1cd-417fa13d4e1b
+
+	/// Share of delivered orders arriving by the estimated date.
+	measure 'On-Time Delivery Rate' = DIVIDE([On-Time Orders], [Delivered Orders])
+		formatString: 0.0%
+		displayFolder: Experience
+		lineageTag: 4be298cd-d192-4068-82ba-a80f9e4b7185
+
+	/// Delivered orders arriving after the estimated date.
+	measure 'Late Orders' = CALCULATE(DISTINCTCOUNT('Orders'[Order ID]), KEEPFILTERS('Orders'[Is Delivered] = TRUE()), KEEPFILTERS('Orders'[Is On Time] = FALSE()))
+		formatString: #,##0
+		displayFolder: Experience
+		lineageTag: 37dbe4be-6ad5-4c00-a57d-94abac079676
+
+	/// Delivered orders with at least one review.
+	measure 'Reviewed Orders' = CALCULATE(DISTINCTCOUNT('Orders'[Order ID]), KEEPFILTERS('Orders'[Is Delivered] = TRUE()), KEEPFILTERS('Orders'[Review Count] > 0))
+		formatString: #,##0
+		displayFolder: Experience
+		lineageTag: a4d299de-61f9-4d85-bb31-0daed9bb0a6b
+
+	/// Reviewed orders divided by delivered orders.
+	measure 'Review Coverage' = DIVIDE([Reviewed Orders], [Delivered Orders])
+		formatString: 0.0%
+		displayFolder: Experience
+		lineageTag: 7d6f53ac-8da6-4fcf-a6f2-869aef2c710e
+
+	/// Customers with more than one delivered order in the current context.
+	measure 'Repeat Customers' =
+			VAR _customers =
+			FILTER(
+			    ADDCOLUMNS(
+			        VALUES('Orders'[Customer ID]),
+			        "@DeliveredOrders", CALCULATE(DISTINCTCOUNT('Orders'[Order ID]), KEEPFILTERS('Orders'[Is Delivered] = TRUE()))
+			    ),
+			    [@DeliveredOrders] > 1
+			)
+			RETURN
+			    COUNTROWS(_customers)
+		formatString: #,##0
+		displayFolder: Customers
+		lineageTag: de7acb6b-4107-42fa-9f6d-01789f1a2c53
+
+	/// Repeat customers divided by delivered customers.
+	measure 'Repeat Customer Rate' = DIVIDE([Repeat Customers], [Unique Customers])
+		formatString: 0.0%
+		displayFolder: Customers
+		lineageTag: 94d22f1d-d471-4bc4-8995-0a79db99cd1b
+
+	/// Delivered GMV for the comparable prior-year period.
+	measure 'GMV Previous Year' = CALCULATE([Delivered GMV], DATEADD('Date'[Date], -1, YEAR))
+		formatString: R$ #,##0.00
+		displayFolder: Time Intelligence
+		lineageTag: 0760a687-afc1-4614-914b-162543c5f86b
+
+	/// Percentage change in delivered GMV versus the prior-year period.
+	measure 'GMV Year-over-Year %' = DIVIDE([Delivered GMV] - [GMV Previous Year], [GMV Previous Year])
+		formatString: 0.0%
+		displayFolder: Time Intelligence
+		lineageTag: b3fcbcb8-69de-4d64-81f4-bfbbe5eadeb5
+
+	/// Order identifier.
+	column 'Order ID'
+		dataType: string
+		isHidden
+		lineageTag: 03fc61e0-80dd-469d-a2f1-f2fd1f45865f
+		summarizeBy: none
+		sourceColumn: order_id
+
+	/// Customer relationship key.
+	column 'Customer ID'
+		dataType: string
+		isHidden
+		lineageTag: 792eb412-5553-4215-89cf-f880bba3ce88
+		summarizeBy: none
+		sourceColumn: customer_unique_id
+
+	/// Order purchase date.
+	column 'Purchase Date'
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: 09a79fac-8f92-410e-b5b9-dc12bba7383e
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Order-status relationship key.
+	column 'Order Status'
+		dataType: string
+		isHidden
+		lineageTag: 946f4d92-e78b-4c89-8cba-6fec35f31bab
+		summarizeBy: none
+		sourceColumn: order_status
+
+	/// Timestamp when the order was placed.
+	column 'Purchase Timestamp'
+		dataType: dateTime
+		lineageTag: 0d84954a-7f7e-43fe-836e-abfd37ca8052
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+		variation Variation
+			isDefault
+			relationship: aab40070-e3b1-4616-8de0-de90e9681e8b
+			defaultHierarchy: LocalDateTable_01e82851-464b-40ad-96c5-04af610f2f18.'Date Hierarchy'
+
+	/// Timestamp when payment was approved.
+	column 'Approval Timestamp'
+		dataType: dateTime
+		lineageTag: 2b6d859b-486e-490f-b391-c207e432384c
+		summarizeBy: none
+		sourceColumn: order_approved_at
+
+		variation Variation
+			isDefault
+			relationship: 35360ff6-d5a5-4a4c-a143-bbadebe7a0de
+			defaultHierarchy: LocalDateTable_2287c4c1-6d9c-4060-96d8-04d6727817bc.'Date Hierarchy'
+
+	/// Timestamp when the carrier received the order.
+	column 'Carrier Timestamp'
+		dataType: dateTime
+		lineageTag: 6cb0adad-3d2e-4aca-8b8e-4d5e24f123a4
+		summarizeBy: none
+		sourceColumn: order_delivered_carrier_date
+
+		variation Variation
+			isDefault
+			relationship: 91fac845-13c1-4654-88f2-1fce616bd581
+			defaultHierarchy: LocalDateTable_2bcd69f8-aca0-4e89-9148-9022d418107a.'Date Hierarchy'
+
+	/// Timestamp when the customer received the order.
+	column 'Delivery Timestamp'
+		dataType: dateTime
+		lineageTag: 4e593e78-aa6a-4651-9947-c3093f6126cb
+		summarizeBy: none
+		sourceColumn: order_delivered_customer_date
+
+		variation Variation
+			isDefault
+			relationship: a5341ce6-0865-4757-a06f-24e50eb39e85
+			defaultHierarchy: LocalDateTable_7cf04f8e-d885-4c15-9446-9f5753e89408.'Date Hierarchy'
+
+	/// Promised delivery timestamp.
+	column 'Estimated Delivery Timestamp'
+		dataType: dateTime
+		lineageTag: 46e45e2e-213c-4ed0-bd22-a3321732efa2
+		summarizeBy: none
+		sourceColumn: order_estimated_delivery_date
+
+		variation Variation
+			isDefault
+			relationship: 03272d06-58e0-4377-a723-d48c4702a2f0
+			defaultHierarchy: LocalDateTable_84871a00-0080-426d-8f5a-c9ff7294fcb1.'Date Hierarchy'
+
+	/// Number of order items.
+	column 'Item Count'
+		dataType: int64
+		isHidden
+		lineageTag: 603cb66a-e3f4-4028-a30d-58b6eb190222
+		summarizeBy: sum
+		sourceColumn: item_count
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Distinct products in the order.
+	column 'Distinct Product Count'
+		dataType: int64
+		lineageTag: 0d34ef40-4da8-4c4b-9126-79ccd8d1ea01
+		summarizeBy: sum
+		sourceColumn: distinct_product_count
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Distinct sellers in the order.
+	column 'Distinct Seller Count'
+		dataType: int64
+		lineageTag: e2e76ab3-ca03-4ad9-b24a-307b5b85a7d2
+		summarizeBy: sum
+		sourceColumn: distinct_seller_count
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Order merchandise value excluding freight.
+	column 'Product Sales'
+		dataType: double
+		isHidden
+		formatString: R$ #,##0.00
+		lineageTag: 368fd777-00cd-4636-86f4-f944d0b5f302
+		summarizeBy: sum
+		sourceColumn: product_sales
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Order freight value.
+	column 'Freight Value'
+		dataType: double
+		isHidden
+		formatString: R$ #,##0.00
+		lineageTag: 70a92415-38f2-45a0-8aca-623388879f99
+		summarizeBy: sum
+		sourceColumn: freight_value
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Order product sales plus freight.
+	column 'Gross Merchandise Value'
+		dataType: double
+		isHidden
+		formatString: R$ #,##0.00
+		lineageTag: 86ec9484-5f05-4e33-8300-9b0602ae77da
+		summarizeBy: sum
+		sourceColumn: gross_merchandise_value
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Number of payment records for the order.
+	column 'Payment Transaction Count'
+		dataType: int64
+		lineageTag: 6a552cec-a989-488a-bd04-d0327af5cb67
+		summarizeBy: sum
+		sourceColumn: payment_transaction_count
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Maximum installments recorded for the order.
+	column 'Maximum Installments'
+		dataType: int64
+		lineageTag: 80af8d01-2038-43ee-aad1-2d80d6391f58
+		summarizeBy: sum
+		sourceColumn: max_installments
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Total recorded order payment value.
+	column 'Payment Value'
+		dataType: double
+		isHidden
+		formatString: R$ #,##0.00
+		lineageTag: 5a64221d-88bc-4317-9ae4-66fb404af530
+		summarizeBy: sum
+		sourceColumn: payment_value
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Number of review records for the order.
+	column 'Review Count'
+		dataType: int64
+		isHidden
+		lineageTag: a0e4907b-dd92-4af8-b323-961d791bf466
+		summarizeBy: sum
+		sourceColumn: review_count
+
+		annotation SummarizationSetBy = Automatic
+
+	/// Average review score for the order.
+	column 'Average Review Score'
+		dataType: double
+		isHidden
+		lineageTag: 6a1c17a4-a29c-43ef-b1ee-edde74af9734
+		summarizeBy: sum
+		sourceColumn: average_review_score
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Days between purchase and customer delivery.
+	column 'Delivery Days'
+		dataType: double
+		isHidden
+		lineageTag: 1e69b4eb-30c4-4bc7-b338-c6ecc85937e2
+		summarizeBy: sum
+		sourceColumn: delivery_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Days between carrier receipt and customer delivery.
+	column 'Carrier to Customer Days'
+		dataType: double
+		lineageTag: 5f77bc6f-8cfe-45c1-ade9-f15e19ea0b2b
+		summarizeBy: sum
+		sourceColumn: carrier_to_customer_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Actual delivery date minus estimated delivery date.
+	column 'Delivery Variance Days'
+		dataType: double
+		lineageTag: 9fe14f02-798e-4bc0-8fbd-36a9c2d9306c
+		summarizeBy: sum
+		sourceColumn: delivery_variance_days
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Indicates delivery on or before the estimated date.
+	column 'Is On Time'
+		dataType: boolean
+		isHidden
+		lineageTag: 864941aa-c0dd-462c-bda6-616a8f599550
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+	/// Indicates delivered order status.
+	column 'Is Delivered'
+		dataType: boolean
+		isHidden
+		lineageTag: f06e43d1-6fc0-4708-8545-5a96d00718d8
+		summarizeBy: none
+		sourceColumn: is_delivered
+
+	/// Indicates canceled order status.
+	column 'Is Canceled'
+		dataType: boolean
+		isHidden
+		lineageTag: 50ead423-e626-4636-8d9c-9c69c291aab4
+		summarizeBy: none
+		sourceColumn: is_canceled
+
+	partition Orders = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "/orders.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"order_id", type text}, {"customer_unique_id", type text}, {"purchase_date", type date}, {"order_status", type text}, {"order_purchase_timestamp", type datetime}, {"order_approved_at", type datetime}, {"order_delivered_carrier_date", type datetime}, {"order_delivered_customer_date", type datetime}, {"order_estimated_delivery_date", type datetime}, {"item_count", Int64.Type}, {"distinct_product_count", Int64.Type}, {"distinct_seller_count", Int64.Type}, {"product_sales", type number}, {"freight_value", type number}, {"gross_merchandise_value", type number}, {"payment_transaction_count", Int64.Type}, {"max_installments", Int64.Type}, {"payment_value", type number}, {"review_count", Int64.Type}, {"average_review_score", type number}, {"delivery_days", type number}, {"carrier_to_customer_days", type number}, {"delivery_variance_days", type number}, {"is_on_time", type logical}, {"is_delivered", type logical}, {"is_canceled", type logical}})
+				in
+					ChangedTypes
+

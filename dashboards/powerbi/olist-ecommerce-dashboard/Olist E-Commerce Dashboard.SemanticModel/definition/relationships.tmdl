@@ -1,0 +1,69 @@
+relationship 805635cd-4173-448e-966c-311cc730c9b3
+	fromColumn: Orders.'Purchase Date'
+	toColumn: Date.Date
+
+relationship 3f674c3c-712e-4dcb-a98e-89362884a3ca
+	fromColumn: Orders.'Customer ID'
+	toColumn: Customer.'Customer ID'
+
+relationship 3cb0f0fc-06e3-43f0-8052-222d00639577
+	fromColumn: Orders.'Order Status'
+	toColumn: 'Order Status'.'Order Status'
+
+relationship 9ee74fcb-2cc5-4d35-ac9e-7d5efbb8fc1a
+	fromColumn: 'Order Items'.'Purchase Date'
+	toColumn: Date.Date
+
+relationship 67dde6db-b194-4680-9c2c-afc2d5788246
+	fromColumn: 'Order Items'.'Customer ID'
+	toColumn: Customer.'Customer ID'
+
+relationship 38b78d92-55ce-4485-aa07-dfd94cf6bfa0
+	fromColumn: 'Order Items'.'Product ID'
+	toColumn: Product.'Product ID'
+
+relationship 2cb19258-ec71-4a36-8701-5e6abaf96b58
+	fromColumn: 'Order Items'.'Seller ID'
+	toColumn: Seller.'Seller ID'
+
+relationship ce308927-c8b2-4845-a830-d382b5c12be3
+	fromColumn: 'Order Items'.'Order Status'
+	toColumn: 'Order Status'.'Order Status'
+
+relationship a07d9bdf-241a-4bcc-92b0-8253a4823cc5
+	fromColumn: Payments.'Purchase Date'
+	toColumn: Date.Date
+
+relationship faf07ac8-062b-426d-80cb-b1b6132e80b5
+	fromColumn: Payments.'Customer ID'
+	toColumn: Customer.'Customer ID'
+
+relationship 427c8da5-1af3-40b8-a628-03699ea7de30
+	fromColumn: Payments.'Order Status'
+	toColumn: 'Order Status'.'Order Status'
+
+relationship aab40070-e3b1-4616-8de0-de90e9681e8b
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Orders.'Purchase Timestamp'
+	toColumn: LocalDateTable_01e82851-464b-40ad-96c5-04af610f2f18.Date
+
+relationship 35360ff6-d5a5-4a4c-a143-bbadebe7a0de
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Orders.'Approval Timestamp'
+	toColumn: LocalDateTable_2287c4c1-6d9c-4060-96d8-04d6727817bc.Date
+
+relationship 91fac845-13c1-4654-88f2-1fce616bd581
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Orders.'Carrier Timestamp'
+	toColumn: LocalDateTable_2bcd69f8-aca0-4e89-9148-9022d418107a.Date
+
+relationship a5341ce6-0865-4757-a06f-24e50eb39e85
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Orders.'Delivery Timestamp'
+	toColumn: LocalDateTable_7cf04f8e-d885-4c15-9446-9f5753e89408.Date
+
+relationship 03272d06-58e0-4377-a723-d48c4702a2f0
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Orders.'Estimated Delivery Timestamp'
+	toColumn: LocalDateTable_84871a00-0080-426d-8f5a-c9ff7294fcb1.Date
+

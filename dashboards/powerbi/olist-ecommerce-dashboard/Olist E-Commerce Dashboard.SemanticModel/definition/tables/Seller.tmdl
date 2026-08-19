@@ -1,0 +1,52 @@
+/// One row per marketplace seller and recorded location.
+table Seller
+	lineageTag: 0d4507ca-e5a3-4827-9864-323810619df2
+
+	/// Seller identifier.
+	column 'Seller ID'
+		dataType: string
+		isHidden
+		lineageTag: d0f88ab6-71e6-4486-aeac-2b8261a24c5d
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	/// Seller postal-code prefix.
+	column 'ZIP Code Prefix'
+		dataType: int64
+		lineageTag: cf74f09b-7788-4be5-93b0-3507d80b9c6b
+		summarizeBy: none
+		sourceColumn: seller_zip_code_prefix
+
+	/// Seller city.
+	column 'Seller City'
+		dataType: string
+		lineageTag: 71fce835-448d-441f-af50-931326cc641c
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: seller_city
+
+	/// Brazilian seller state code.
+	column 'Seller State'
+		dataType: string
+		lineageTag: 1b333689-53c6-4668-b8db-fde57e5ba5b2
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: seller_state
+
+	/// Combined seller city and state.
+	column 'Seller Location'
+		dataType: string
+		lineageTag: ac020eb5-c030-472a-846b-72ea0edbc973
+		summarizeBy: none
+		sourceColumn: seller_location
+
+	partition Seller = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "/seller.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"seller_id", type text}, {"seller_zip_code_prefix", Int64.Type}, {"seller_city", type text}, {"seller_state", type text}, {"seller_location", type text}})
+				in
+					ChangedTypes
+

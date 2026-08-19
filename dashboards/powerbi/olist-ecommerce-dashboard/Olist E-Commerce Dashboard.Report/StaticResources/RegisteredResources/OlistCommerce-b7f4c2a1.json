@@ -1,0 +1,49 @@
+{
+  "name": "OlistCommerce-b7f4c2a1.json",
+  "dataColors": [
+    "#2563EB",
+    "#14B8A6",
+    "#F59E0B",
+    "#EF5B5B",
+    "#8B5CF6",
+    "#38BDF8",
+    "#64748B"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#0B1F3A",
+  "firstLevelElements": "#0B1F3A",
+  "secondLevelElements": "#52647A",
+  "thirdLevelElements": "#DDE4EE",
+  "fourthLevelElements": "#94A3B8",
+  "secondaryBackground": "#F3F6FA",
+  "tableAccent": "#2563EB",
+  "good": "#059669",
+  "neutral": "#F59E0B",
+  "bad": "#DC2626",
+  "maximum": "#2563EB",
+  "center": "#F59E0B",
+  "minimum": "#DC2626",
+  "null": "#94A3B8",
+  "textClasses": {
+    "callout": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 28,
+      "color": "#0B1F3A"
+    },
+    "title": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 14,
+      "color": "#0B1F3A"
+    },
+    "header": {
+      "fontFace": "Segoe UI Semibold",
+      "fontSize": 12,
+      "color": "#0B1F3A"
+    },
+    "label": {
+      "fontFace": "Segoe UI",
+      "fontSize": 10,
+      "color": "#52647A"
+    }
+  }
+}

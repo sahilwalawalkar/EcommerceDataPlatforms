@@ -1,0 +1,29 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["Date","Customer","Product","Seller","Order Status","Orders","Order Items","Payments","DataFolder"]
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table Date
+ref table Customer
+ref table Product
+ref table Seller
+ref table 'Order Status'
+ref table Orders
+ref table 'Order Items'
+ref table Payments
+ref table DateTableTemplate_f1d7a62f-520a-4a4d-8de3-6d7e421aebbb
+ref table LocalDateTable_01e82851-464b-40ad-96c5-04af610f2f18
+ref table LocalDateTable_2287c4c1-6d9c-4060-96d8-04d6727817bc
+ref table LocalDateTable_2bcd69f8-aca0-4e89-9148-9022d418107a
+ref table LocalDateTable_7cf04f8e-d885-4c15-9446-9f5753e89408
+ref table LocalDateTable_84871a00-0080-426d-8f5a-c9ff7294fcb1
+

@@ -1,0 +1,86 @@
+/// One row per product with translated category and physical attributes.
+table Product
+	lineageTag: 311e2d2a-4f11-4f50-87cb-3f41a8009faa
+
+	/// Product identifier.
+	column 'Product ID'
+		dataType: string
+		isHidden
+		lineageTag: e63e464f-0fea-48fd-ad16-d47151fa3ce8
+		summarizeBy: none
+		sourceColumn: product_id
+
+	/// English product category used for analysis.
+	column 'Product Category'
+		dataType: string
+		lineageTag: 9f776027-cee3-4c96-9ba1-e68d9b0a6bf8
+		summarizeBy: none
+		sourceColumn: product_category
+
+	/// Character count of the product name.
+	column 'Name Length'
+		dataType: int64
+		lineageTag: 8c83546d-4f82-4b72-8dbf-2e74bfbc46eb
+		summarizeBy: none
+		sourceColumn: product_name_length
+
+	/// Character count of the product description.
+	column 'Description Length'
+		dataType: int64
+		lineageTag: 9bc5a442-382c-4981-81d3-b2a4b83adec9
+		summarizeBy: none
+		sourceColumn: product_description_length
+
+	/// Number of product photos.
+	column 'Photo Quantity'
+		dataType: int64
+		lineageTag: 404a771d-f8af-405c-a968-280bee85f973
+		summarizeBy: none
+		sourceColumn: product_photos_qty
+
+	/// Product weight in grams.
+	column 'Weight (g)'
+		dataType: double
+		lineageTag: 327549ec-1c6c-4431-849d-48495a848060
+		summarizeBy: none
+		sourceColumn: product_weight_g
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Product length in centimetres.
+	column 'Length (cm)'
+		dataType: double
+		lineageTag: 28cad54b-fc02-434f-82ed-603a39982a32
+		summarizeBy: none
+		sourceColumn: product_length_cm
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Product height in centimetres.
+	column 'Height (cm)'
+		dataType: double
+		lineageTag: 56921dab-5b34-4d62-a116-cb64f9ade8ff
+		summarizeBy: none
+		sourceColumn: product_height_cm
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	/// Product width in centimetres.
+	column 'Width (cm)'
+		dataType: double
+		lineageTag: 71c94ed4-1aa4-467b-a288-85bfdd60d64a
+		summarizeBy: none
+		sourceColumn: product_width_cm
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Product = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "/product.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"product_id", type text}, {"product_category", type text}, {"product_name_length", Int64.Type}, {"product_description_length", Int64.Type}, {"product_photos_qty", Int64.Type}, {"product_weight_g", type number}, {"product_length_cm", type number}, {"product_height_cm", type number}, {"product_width_cm", type number}})
+				in
+					ChangedTypes
+

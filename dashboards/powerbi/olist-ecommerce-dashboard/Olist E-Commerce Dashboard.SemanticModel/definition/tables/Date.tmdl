@@ -1,0 +1,97 @@
+/// Calendar dimension covering the complete Olist purchase period.
+table Date
+	lineageTag: b328710a-8a9a-4ad2-a732-57664705cdce
+	dataCategory: Time
+
+	/// Calendar date used for report filtering.
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 112d925e-a99f-4128-8cfa-b3a4530d75ff
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	/// Calendar year.
+	column Year
+		dataType: int64
+		lineageTag: b4fb44e3-8f8b-4edf-9705-6c7c4cd3ed3f
+		summarizeBy: none
+		sourceColumn: year
+
+	/// Calendar quarter number.
+	column Quarter
+		dataType: int64
+		lineageTag: 09a713c0-20fc-42ff-ae87-5834247b4614
+		summarizeBy: none
+		sourceColumn: quarter
+
+	/// Calendar quarter label.
+	column 'Quarter Label'
+		dataType: string
+		lineageTag: 08b49f5b-66a7-49e6-a99d-fed477f94a3d
+		summarizeBy: none
+		sourceColumn: quarter_label
+
+	/// Calendar month number.
+	column 'Month Number'
+		dataType: int64
+		lineageTag: 62761387-a4d1-46a9-9185-14ae8751bbcb
+		summarizeBy: none
+		sourceColumn: month_number
+
+	/// Calendar month name.
+	column 'Month Name'
+		dataType: string
+		lineageTag: 7aeaa48e-10e2-4d42-bc24-30a286f2ddd4
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: 'Month Number'
+
+	/// Chronological year and month label.
+	column 'Year Month'
+		dataType: string
+		lineageTag: 68680243-4277-44cf-855d-185178ed5d28
+		summarizeBy: none
+		sourceColumn: year_month
+
+	/// Day number within the month.
+	column Day
+		dataType: int64
+		lineageTag: c4f86ec7-6b2a-4c46-a6bc-85c64fbc6a60
+		summarizeBy: none
+		sourceColumn: day
+
+	/// Day-of-week number.
+	column 'Day of Week'
+		dataType: int64
+		lineageTag: 5d9c4559-6d80-401c-a82a-5c737e88b2d6
+		summarizeBy: none
+		sourceColumn: day_of_week
+
+	/// Day-of-week name.
+	column 'Day Name'
+		dataType: string
+		lineageTag: da76b6f4-0f8e-4955-b7b6-711d98d08673
+		summarizeBy: none
+		sourceColumn: day_name
+		sortByColumn: 'Day of Week'
+
+	/// Indicates a Saturday or Sunday.
+	column 'Is Weekend'
+		dataType: boolean
+		lineageTag: 5ef02ce7-49f9-4535-9a21-6972b9db33a2
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	partition Date = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "/date.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					PromotedHeaders = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					ChangedTypes = Table.TransformColumnTypes(PromotedHeaders, {{"date_key", type date}, {"year", Int64.Type}, {"quarter", Int64.Type}, {"quarter_label", type text}, {"month_number", Int64.Type}, {"month_name", type text}, {"year_month", type text}, {"day", Int64.Type}, {"day_of_week", Int64.Type}, {"day_name", type text}, {"is_weekend", type logical}})
+				in
+					ChangedTypes
+

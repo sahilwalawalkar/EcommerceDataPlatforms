@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+
+# Source and generated datasets remain local
+data/raw/*
+!data/raw/README.md
+data/processed/*
+!data/processed/README.md
+
+# Power BI local state and generated extracts
+**/.pbi/
+dashboards/powerbi/**/data/*
+!dashboards/powerbi/**/data/README.md
+*.pbix
+
+# Development tooling
+node_modules/
+powerbi-tools/
+
+# Editors and operating systems
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
