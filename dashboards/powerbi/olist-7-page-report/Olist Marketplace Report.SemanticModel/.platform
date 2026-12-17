@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "Olist Marketplace Report"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "01d465c8-9792-8565-6bf4-067786d4d12a"
+  }
+}

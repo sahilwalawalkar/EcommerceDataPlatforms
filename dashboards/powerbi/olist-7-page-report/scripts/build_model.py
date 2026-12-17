@@ -178,12 +178,13 @@ fi = items.merge(o[["order_id", "customer_unique_id", "customer_state", "purchas
                  on="order_id", how="left")
 fi = fi.merge(sellers[["seller_id", "seller_state"]], on="seller_id", how="left")
 fi["is_same_state"] = fi["seller_state"] == fi["customer_state"]
+fi["ship_route"] = np.where(fi["is_same_state"], "Same state", "Cross state")
 fi["item_value"] = fi["price"] + fi["freight_value"]
 fi["seller_shipped_late"] = fi["order_delivered_carrier_date"] > fi["shipping_limit_date"]
 fact_items = fi[["order_id", "order_item_id", "product_id", "seller_id", "customer_unique_id",
                  "purchase_date", "order_status", "is_delivered", "price", "freight_value",
                  "item_value", "shipping_limit_date", "seller_shipped_late", "review_score", "is_late",
-                 "delivery_days", "customer_state", "seller_state", "is_same_state"]] \
+                 "delivery_days", "customer_state", "seller_state", "is_same_state", "ship_route"]] \
     .rename(columns={"customer_unique_id": "customer_key", "review_score": "order_review_score",
                      "is_late": "order_delivered_late"})
 
@@ -192,8 +193,11 @@ fp = pays.merge(o[["order_id", "purchase_date", "order_status"]], on="order_id",
 fp["payment_type"] = fp["payment_type"].replace({"credit_card": "Credit card", "boleto": "Boleto",
                                                  "voucher": "Voucher", "debit_card": "Debit card",
                                                  "not_defined": "Not defined"})
-fact_payments = fp[["order_id", "payment_sequential", "payment_type", "payment_installments",
-                    "payment_value", "purchase_date", "order_status"]]
+fp["installment_band"] = pd.cut(fp["payment_installments"], [-1, 1, 3, 6, 10, 100],
+                                labels=["1x", "2-3x", "4-6x", "7-10x", "11x+"]).astype(str)
+fp["installment_band_sort"] = fp["installment_band"].map({"1x": 1, "2-3x": 2, "4-6x": 3, "7-10x": 4, "11x+": 5})
+fact_payments = fp[["order_id", "payment_sequential", "payment_type", "payment_installments", "installment_band",
+                    "installment_band_sort", "payment_value", "purchase_date", "order_status"]]
 fact_orders["primary_payment_type"] = fact_orders["primary_payment_type"].replace(
     {"credit_card": "Credit card", "boleto": "Boleto", "voucher": "Voucher", "debit_card": "Debit card",
      "not_defined": "Not defined"})
@@ -219,7 +223,8 @@ dim_product = dp[["product_id", "category", "category_group", "product_photos_qt
     columns={"product_photos_qty": "photos_qty", "product_weight_g": "weight_g",
              "product_length_cm": "length_cm", "product_height_cm": "height_cm", "product_width_cm": "width_cm"})
 dim_product["weight_band"] = pd.cut(dim_product["weight_g"], [-1, 500, 2000, 10000, 1e9],
-                                    labels=["< 0.5 kg", "0.5-2 kg", "2-10 kg", "10+ kg"]).astype(str)
+                                    labels=["< 0.5 kg", "0.5-2 kg", "2-10 kg", "10+ kg"]).astype(object).fillna("Unknown")
+dim_product["weight_band_sort"] = dim_product["weight_band"].map({"< 0.5 kg": 1, "0.5-2 kg": 2, "2-10 kg": 3, "10+ kg": 4, "Unknown": 5})
 
 # ---------------------------------------------------------------- dim state (with centroids)
 g = geo[(geo.geolocation_lat.between(-34, 6)) & (geo.geolocation_lng.between(-74, -34))]

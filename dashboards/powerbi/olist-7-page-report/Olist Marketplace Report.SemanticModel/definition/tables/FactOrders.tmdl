@@ -1,0 +1,291 @@
+/// One row per order: value, payment, delivery timing and review.
+table FactOrders
+	lineageTag: a5aaef07-ec82-4b31-03d9-2dffb8d0fc67
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 31c76906-2c2e-46fb-367f-da2ec6f2ea3a
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column customer_key
+		dataType: string
+		isHidden
+		lineageTag: 2be408d0-264d-4d38-5f63-bb8d26bd0c56
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column customer_state
+		dataType: string
+		isHidden
+		lineageTag: 06ec7b63-a4fa-e27f-bf5d-b63bc21a6576
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column purchase_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		isHidden
+		lineageTag: 66420ace-9ef2-5e5f-5f91-fe91dd870f20
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_purchase_timestamp
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		isHidden
+		lineageTag: c8c07ecc-44b6-89a5-72df-a7e586c3bd11
+		summarizeBy: none
+		sourceColumn: order_purchase_timestamp
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column order_approved_at
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		isHidden
+		lineageTag: 360117ae-3d09-1ff2-6876-183119be2dba
+		summarizeBy: none
+		sourceColumn: order_approved_at
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column order_delivered_carrier_date
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		isHidden
+		lineageTag: 02db426c-11f9-6863-6308-33d73b2d7d82
+		summarizeBy: none
+		sourceColumn: order_delivered_carrier_date
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column order_delivered_customer_date
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		isHidden
+		lineageTag: 1358bf80-256b-9f5b-987a-49293f178de0
+		summarizeBy: none
+		sourceColumn: order_delivered_customer_date
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column order_estimated_delivery_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		isHidden
+		lineageTag: 836f0d5c-39a9-1188-a9b9-f00ad67f5707
+		summarizeBy: none
+		sourceColumn: order_estimated_delivery_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_status
+		dataType: string
+		lineageTag: 360df932-ae2a-bdf0-0846-d8347535f8c5
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column item_count
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: f69d449d-897b-1250-2ad8-a3e49867b627
+		summarizeBy: none
+		sourceColumn: item_count
+
+	column seller_count
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: d8afdd3b-3d55-936d-5c7c-8fc34436e59b
+		summarizeBy: none
+		sourceColumn: seller_count
+
+	column product_value
+		dataType: decimal
+		formatString: R$ #,##0.00
+		isHidden
+		lineageTag: bb56193c-a032-6d8b-f9dc-b2c9275281a7
+		summarizeBy: none
+		sourceColumn: product_value
+
+	column freight_value
+		dataType: decimal
+		formatString: R$ #,##0.00
+		isHidden
+		lineageTag: 7d1a99d5-ffa1-bf9b-be99-ea0545f94a48
+		summarizeBy: none
+		sourceColumn: freight_value
+
+	column order_value
+		dataType: decimal
+		formatString: R$ #,##0.00
+		isHidden
+		lineageTag: 508a4477-a402-6535-a357-6825154289ea
+		summarizeBy: none
+		sourceColumn: order_value
+
+	column payment_value
+		dataType: decimal
+		formatString: R$ #,##0.00
+		isHidden
+		lineageTag: 3d94ac1d-bef3-55bc-669b-a2ff687ecd78
+		summarizeBy: none
+		sourceColumn: payment_value
+
+	column installments
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: e9916734-bb9f-07c2-af45-b7cd94dbcbf0
+		summarizeBy: none
+		sourceColumn: installments
+
+	column primary_payment_type
+		dataType: string
+		lineageTag: e6033d42-11b6-92bd-7a96-824f57557cbb
+		summarizeBy: none
+		sourceColumn: primary_payment_type
+
+	column review_score
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		lineageTag: bb34d155-7424-b5a6-8cdf-92a5ee46f4c5
+		summarizeBy: none
+		sourceColumn: review_score
+
+	column review_count
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 6bc5cbc0-d482-abbb-9e9a-537cd5c62947
+		summarizeBy: none
+		sourceColumn: review_count
+
+	column has_comment
+		dataType: boolean
+		isHidden
+		lineageTag: 20eee8ea-42f7-7ffd-3b4c-b7658dfcfd84
+		summarizeBy: none
+		sourceColumn: has_comment
+
+	column is_delivered
+		dataType: boolean
+		isHidden
+		lineageTag: c6486d99-2cab-7d60-010e-aa87fb701d84
+		summarizeBy: none
+		sourceColumn: is_delivered
+
+	column is_canceled
+		dataType: boolean
+		isHidden
+		lineageTag: 4f2e5ec5-720f-5f18-3752-491e65b08971
+		summarizeBy: none
+		sourceColumn: is_canceled
+
+	column is_on_time
+		dataType: boolean
+		isHidden
+		lineageTag: df5e65ac-57fd-1c0f-e16b-f2e33dbcd517
+		summarizeBy: none
+		sourceColumn: is_on_time
+
+	column is_late
+		dataType: boolean
+		isHidden
+		lineageTag: 2ea22896-9e16-5409-6f08-ebd608dc72da
+		summarizeBy: none
+		sourceColumn: is_late
+
+	column delivery_days
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		lineageTag: 392008e0-32a0-7104-15c3-1f59e8f16975
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+	column delivery_variance_days
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		lineageTag: 5bf0b2f1-2440-289f-1482-b3308efcc81b
+		summarizeBy: none
+		sourceColumn: delivery_variance_days
+
+	column delivery_bucket
+		dataType: string
+		lineageTag: 544971c6-1917-b2fe-d574-8309ecbae6d1
+		summarizeBy: none
+		sourceColumn: delivery_bucket
+		sortByColumn: delivery_bucket_sort
+
+	column delivery_bucket_sort
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: b5570b0e-cbaa-f9ac-cc5f-d5da35d6a7a2
+		summarizeBy: none
+		sourceColumn: delivery_bucket_sort
+
+	column approval_hours
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		lineageTag: 6d48bb07-0857-7191-c2e1-8a681f0621a6
+		summarizeBy: none
+		sourceColumn: approval_hours
+
+	column seller_to_carrier_days
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		lineageTag: ec546795-16d7-7c8a-f4ea-1996e05e737c
+		summarizeBy: none
+		sourceColumn: seller_to_carrier_days
+
+	column carrier_to_customer_days
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		lineageTag: 0341f382-be55-5226-dcaf-a7c11588e1e4
+		summarizeBy: none
+		sourceColumn: carrier_to_customer_days
+
+	column seller_shipped_late
+		dataType: boolean
+		isHidden
+		lineageTag: 8a6fd158-f2f0-800c-b7a5-b409c67c7775
+		summarizeBy: none
+		sourceColumn: seller_shipped_late
+
+	column customer_order_seq
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 770ce189-9988-66ed-6ce5-8f83e4e34658
+		summarizeBy: none
+		sourceColumn: customer_order_seq
+
+	column customer_order_type
+		dataType: string
+		lineageTag: 8457c8f9-af81-5d5b-a917-5413578ce43d
+		summarizeBy: none
+		sourceColumn: customer_order_type
+
+	partition FactOrders = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "/FactOrders.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+					Typed = Table.TransformColumnTypes(Blanks, {{"order_id", type text}, {"customer_key", type text}, {"customer_state", type text}, {"purchase_date", type date}, {"order_purchase_timestamp", type datetime}, {"order_approved_at", type datetime}, {"order_delivered_carrier_date", type datetime}, {"order_delivered_customer_date", type datetime}, {"order_estimated_delivery_date", type date}, {"order_status", type text}, {"item_count", Int64.Type}, {"seller_count", Int64.Type}, {"product_value", Currency.Type}, {"freight_value", Currency.Type}, {"order_value", Currency.Type}, {"payment_value", Currency.Type}, {"installments", Int64.Type}, {"primary_payment_type", type text}, {"review_score", type number}, {"review_count", Int64.Type}, {"has_comment", type logical}, {"is_delivered", type logical}, {"is_canceled", type logical}, {"is_on_time", type logical}, {"is_late", type logical}, {"delivery_days", type number}, {"delivery_variance_days", type number}, {"delivery_bucket", type text}, {"delivery_bucket_sort", Int64.Type}, {"approval_hours", type number}, {"seller_to_carrier_days", type number}, {"carrier_to_customer_days", type number}, {"seller_shipped_late", type logical}, {"customer_order_seq", Int64.Type}, {"customer_order_type", type text}}, "en-US")
+				in
+					Typed
+

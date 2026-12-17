@@ -1,0 +1,86 @@
+/// One row per review. Filtered by date through FactOrders.
+table FactReviews
+	lineageTag: 9b565793-b90c-35b4-156e-b88a5d3e7a46
+
+	column review_id
+		dataType: string
+		isHidden
+		lineageTag: d549f8ab-6cc9-420e-9a77-7b794d9695a5
+		summarizeBy: none
+		sourceColumn: review_id
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 053d6295-195d-3f44-7b57-eccba6ba52f9
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column review_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 60c0365a-edc5-8476-e747-56abcc527814
+		summarizeBy: none
+		sourceColumn: review_score
+
+	column sentiment
+		dataType: string
+		lineageTag: b67b3bb1-83ea-ad8a-bfce-0a0e98a8dd59
+		summarizeBy: none
+		sourceColumn: sentiment
+
+	column has_comment
+		dataType: boolean
+		isHidden
+		lineageTag: 0d57f8c0-a33f-48a7-6df5-1ceb11cdef6e
+		summarizeBy: none
+		sourceColumn: has_comment
+
+	column review_creation_date
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		isHidden
+		lineageTag: 07bdd161-6010-d013-ce04-eb612c2461cc
+		summarizeBy: none
+		sourceColumn: review_creation_date
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column review_answer_timestamp
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		isHidden
+		lineageTag: 160b6b4c-2a4f-758f-2c2f-4c76765b42e6
+		summarizeBy: none
+		sourceColumn: review_answer_timestamp
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column purchase_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		isHidden
+		lineageTag: 5b157709-e76a-0417-3de7-7cdd23eb3830
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_delivered_late
+		dataType: boolean
+		isHidden
+		lineageTag: b6f2b79c-0e1d-7ccf-6a02-1c1002536959
+		summarizeBy: none
+		sourceColumn: order_delivered_late
+
+	partition FactReviews = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "/FactReviews.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+					Typed = Table.TransformColumnTypes(Blanks, {{"review_id", type text}, {"order_id", type text}, {"review_score", Int64.Type}, {"sentiment", type text}, {"has_comment", type logical}, {"review_creation_date", type datetime}, {"review_answer_timestamp", type datetime}, {"purchase_date", type date}, {"order_delivered_late", type logical}}, "en-US")
+				in
+					Typed
+

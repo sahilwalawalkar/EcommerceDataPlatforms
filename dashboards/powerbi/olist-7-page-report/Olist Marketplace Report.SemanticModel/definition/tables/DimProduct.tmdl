@@ -1,0 +1,89 @@
+/// Products with English category, category group and weight band.
+table DimProduct
+	lineageTag: 2b7ce4bd-eb4a-214f-7aee-8e24b77b603f
+
+	column product_id
+		dataType: string
+		isHidden
+		lineageTag: 61597f10-3c91-17f4-3e39-5d4fe4e7c441
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column category
+		dataType: string
+		lineageTag: f3837e0c-2db9-01c9-e196-48c5e467755f
+		summarizeBy: none
+		sourceColumn: category
+
+	column category_group
+		dataType: string
+		lineageTag: 81340578-4e17-a90b-ba3a-1f39dd590dfb
+		summarizeBy: none
+		sourceColumn: category_group
+
+	column photos_qty
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 9d41cda4-227c-0bbd-d5f9-fc70fe65d224
+		summarizeBy: none
+		sourceColumn: photos_qty
+
+	column weight_g
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		lineageTag: ab78f5e3-63af-5022-9eec-9dd987cad776
+		summarizeBy: none
+		sourceColumn: weight_g
+
+	column length_cm
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		lineageTag: 14432357-6426-1340-1cf6-c0a24752b4e1
+		summarizeBy: none
+		sourceColumn: length_cm
+
+	column height_cm
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		lineageTag: 4b0646cc-77e6-3bbe-6070-7de1e8baa2c9
+		summarizeBy: none
+		sourceColumn: height_cm
+
+	column width_cm
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		lineageTag: 6f8fa44f-784d-4d11-a20c-7baba797dc0a
+		summarizeBy: none
+		sourceColumn: width_cm
+
+	column weight_band
+		dataType: string
+		lineageTag: 1f6d306d-a644-34fd-8cb5-46dece13aa00
+		summarizeBy: none
+		sourceColumn: weight_band
+		sortByColumn: weight_band_sort
+
+	column weight_band_sort
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: f2dc1fca-fdfb-5253-c8f0-bd4d2cb5b24e
+		summarizeBy: none
+		sourceColumn: weight_band_sort
+
+	partition DimProduct = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "/DimProduct.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+					Typed = Table.TransformColumnTypes(Blanks, {{"product_id", type text}, {"category", type text}, {"category_group", type text}, {"photos_qty", Int64.Type}, {"weight_g", type number}, {"length_cm", type number}, {"height_cm", type number}, {"width_cm", type number}, {"weight_band", type text}, {"weight_band_sort", Int64.Type}}, "en-US")
+				in
+					Typed
+

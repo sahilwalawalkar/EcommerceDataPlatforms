@@ -1,0 +1,36 @@
+relationship 3fd34ebd-e608-aaca-8fd2-f7d985c544af
+	fromColumn: FactOrders.purchase_date
+	toColumn: DimDate.date
+
+relationship 97906d44-3270-eede-91c5-204a0f9716a2
+	fromColumn: FactOrderItems.purchase_date
+	toColumn: DimDate.date
+
+relationship cf668c62-6ca9-17aa-6f68-0a71e190479f
+	fromColumn: FactOrders.customer_key
+	toColumn: DimCustomer.customer_key
+
+relationship a112fe9c-629c-cddd-f39d-128c0ccb2992
+	fromColumn: FactOrderItems.customer_key
+	toColumn: DimCustomer.customer_key
+
+relationship 6091b57c-ff6c-5ae5-07f3-c84b7d18e827
+	fromColumn: DimCustomer.customer_state
+	toColumn: DimState.state_code
+
+relationship 3333ed60-e5fe-c538-7442-cc7eca2e0d1d
+	fromColumn: FactOrderItems.product_id
+	toColumn: DimProduct.product_id
+
+relationship f69f7e69-ffad-505f-5c3e-d9cca342dda6
+	fromColumn: FactOrderItems.seller_id
+	toColumn: DimSeller.seller_id
+
+relationship 52b0e6f3-0a2d-0b4b-e5f6-74f72e24aed6
+	fromColumn: FactPayments.order_id
+	toColumn: FactOrders.order_id
+
+relationship bf67049d-631c-7bb1-fd00-3b9064ccf992
+	fromColumn: FactReviews.order_id
+	toColumn: FactOrders.order_id
+

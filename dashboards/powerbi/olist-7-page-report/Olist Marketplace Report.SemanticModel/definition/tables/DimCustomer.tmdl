@@ -1,0 +1,142 @@
+/// One row per person (customer_unique_id), with latest address, RFM segment and cohort month.
+table DimCustomer
+	lineageTag: e0a601d7-5fee-b49e-49c4-2e0bf7e53237
+
+	column customer_key
+		dataType: string
+		isHidden
+		lineageTag: 6c1f90a3-4a61-e4b1-3cf7-8d604336185e
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column customer_city
+		dataType: string
+		lineageTag: bead1f74-2a1f-3398-493b-206a914fe9a2
+		summarizeBy: none
+		sourceColumn: customer_city
+
+	column customer_state
+		dataType: string
+		lineageTag: 415c1f71-7c73-f17e-ad62-67b576b1f500
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column customer_zip
+		dataType: string
+		isHidden
+		lineageTag: a46634ea-2e4a-5207-a456-8184eadc5aea
+		summarizeBy: none
+		sourceColumn: customer_zip
+
+	column first_order_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		isHidden
+		lineageTag: fd77022c-dce0-a4f9-40ac-06f131e885c1
+		summarizeBy: none
+		sourceColumn: first_order_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column lifetime_orders
+		dataType: int64
+		formatString: 0
+		lineageTag: 95b5ec9f-1375-ea84-38c4-fd15093d4a17
+		summarizeBy: none
+		sourceColumn: lifetime_orders
+
+	column recency_days
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 16482014-e66b-ca01-1c12-5d269d3e2596
+		summarizeBy: none
+		sourceColumn: recency_days
+
+	column delivered_orders
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 49bece0b-99a4-1e07-4021-d045954a4bbf
+		summarizeBy: none
+		sourceColumn: delivered_orders
+
+	column delivered_value
+		dataType: decimal
+		formatString: R$ #,##0.00
+		isHidden
+		lineageTag: fce2b8df-eefe-6dde-c780-3a1b6ad65b6d
+		summarizeBy: none
+		sourceColumn: delivered_value
+
+	column R
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 056d03a0-aa57-e24d-d457-c9320a93ab92
+		summarizeBy: none
+		sourceColumn: R
+
+	column F
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 629af3fd-0518-1989-a4e2-da8da5dce8fd
+		summarizeBy: none
+		sourceColumn: F
+
+	column M
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 7efa1d1c-ac3c-8cdb-16c5-37f4c4011a5a
+		summarizeBy: none
+		sourceColumn: M
+
+	column rfm_score
+		dataType: string
+		isHidden
+		lineageTag: 9859a420-6100-77b7-3633-9a6c233568fa
+		summarizeBy: none
+		sourceColumn: rfm_score
+
+	column rfm_segment
+		dataType: string
+		lineageTag: 20796f7a-c77a-4a26-9335-fcd416e332da
+		summarizeBy: none
+		sourceColumn: rfm_segment
+		sortByColumn: rfm_segment_sort
+
+	column rfm_segment_sort
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: d3ed98bc-14f3-a633-d137-d5ef8a573a4a
+		summarizeBy: none
+		sourceColumn: rfm_segment_sort
+
+	column cohort_month
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 9f77c494-b661-03fa-af62-6983bc39b9bf
+		summarizeBy: none
+		sourceColumn: cohort_month
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column customer_type
+		dataType: string
+		lineageTag: bb49dfc3-5ada-9a9c-7a5c-2704545c9b54
+		summarizeBy: none
+		sourceColumn: customer_type
+
+	partition DimCustomer = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "/DimCustomer.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+					Typed = Table.TransformColumnTypes(Blanks, {{"customer_key", type text}, {"customer_city", type text}, {"customer_state", type text}, {"customer_zip", type text}, {"first_order_date", type date}, {"lifetime_orders", Int64.Type}, {"recency_days", type number}, {"delivered_orders", Int64.Type}, {"delivered_value", Currency.Type}, {"R", Int64.Type}, {"F", Int64.Type}, {"M", Int64.Type}, {"rfm_score", type text}, {"rfm_segment", type text}, {"rfm_segment_sort", Int64.Type}, {"cohort_month", type date}, {"customer_type", type text}}, "en-US")
+				in
+					Typed
+

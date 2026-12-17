@@ -1,0 +1,84 @@
+/// One row per payment line. Filtered by date through FactOrders.
+table FactPayments
+	lineageTag: 83210de0-46fa-1983-a1d9-12ead84f2b83
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: 3bd5472b-3213-3a5e-80ec-1093d8dd56df
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column payment_sequential
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 5ba9a37f-dfdd-45f2-7705-207819b19fe1
+		summarizeBy: none
+		sourceColumn: payment_sequential
+
+	column payment_type
+		dataType: string
+		lineageTag: 3cd13dad-3b2e-42e2-ffea-196ef8c008b6
+		summarizeBy: none
+		sourceColumn: payment_type
+
+	column payment_installments
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 79e9312b-d191-6c36-17d5-aea66988e197
+		summarizeBy: none
+		sourceColumn: payment_installments
+
+	column installment_band
+		dataType: string
+		lineageTag: 792327dc-640f-f903-7209-15953359539c
+		summarizeBy: none
+		sourceColumn: installment_band
+		sortByColumn: installment_band_sort
+
+	column installment_band_sort
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 6b8efe5b-43fe-265f-e0f2-a47ea144c63c
+		summarizeBy: none
+		sourceColumn: installment_band_sort
+
+	column payment_value
+		dataType: decimal
+		formatString: R$ #,##0.00
+		isHidden
+		lineageTag: ba297eed-e17f-f143-5d39-46e0af5be623
+		summarizeBy: none
+		sourceColumn: payment_value
+
+	column purchase_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		isHidden
+		lineageTag: 745a9396-b550-6485-92dc-fedbdb532c12
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_status
+		dataType: string
+		isHidden
+		lineageTag: e7a15d23-dc39-5a1c-b46b-b0702af92eb4
+		summarizeBy: none
+		sourceColumn: order_status
+
+	partition FactPayments = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "/FactPayments.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+					Typed = Table.TransformColumnTypes(Blanks, {{"order_id", type text}, {"payment_sequential", Int64.Type}, {"payment_type", type text}, {"payment_installments", Int64.Type}, {"installment_band", type text}, {"installment_band_sort", Int64.Type}, {"payment_value", Currency.Type}, {"purchase_date", type date}, {"order_status", type text}}, "en-US")
+				in
+					Typed
+

@@ -1,0 +1,114 @@
+/// Calendar, Sep 2016 to Oct 2018. in_analysis_window marks the 20 complete months used by the report filter.
+table DimDate
+	lineageTag: ae565378-edb0-bacb-7e91-a4bfe871f164
+	dataCategory: Time
+
+	column date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		isKey
+		lineageTag: a33f3f3a-7bf9-15ae-cae3-5b3760a20658
+		summarizeBy: none
+		sourceColumn: date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: 7cd53262-9b6d-1188-6fbb-275abe477dd1
+		summarizeBy: none
+		sourceColumn: year
+
+	column quarter
+		dataType: string
+		lineageTag: 360e3930-54d6-d2f6-e3ef-1a2329d16037
+		summarizeBy: none
+		sourceColumn: quarter
+
+	column year_quarter
+		dataType: string
+		lineageTag: 953a53fb-f6a5-d78b-3c85-eff4a6493687
+		summarizeBy: none
+		sourceColumn: year_quarter
+
+	column month_num
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: aca277bf-1f92-354b-e0e0-e28f5ed61b05
+		summarizeBy: none
+		sourceColumn: month_num
+
+	column month_name
+		dataType: string
+		lineageTag: 9969e040-43bf-825d-b9e5-e28be27f232b
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_num
+
+	column year_month
+		dataType: string
+		lineageTag: dd028524-02b6-1956-8b89-e9790f1071f3
+		summarizeBy: none
+		sourceColumn: year_month
+		sortByColumn: year_month_sort
+
+	column year_month_sort
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: d3063b18-eca2-ae49-86ff-4c1c96b6af99
+		summarizeBy: none
+		sourceColumn: year_month_sort
+
+	column month_start
+		dataType: dateTime
+		formatString: mmm yyyy
+		isHidden
+		lineageTag: b421b3e7-6dc6-f9b3-a239-e68ff5585b9e
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column weekday_num
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 21def65a-eeec-e598-6cfd-a0d7b1fa0655
+		summarizeBy: none
+		sourceColumn: weekday_num
+
+	column weekday_name
+		dataType: string
+		lineageTag: 561b7f38-5416-c109-cdab-d2c74d8eb8ad
+		summarizeBy: none
+		sourceColumn: weekday_name
+		sortByColumn: weekday_num
+
+	column is_weekend
+		dataType: boolean
+		isHidden
+		lineageTag: ffb83c8f-aa6e-f4c9-ea1c-119d2c751d0e
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+	column in_analysis_window
+		dataType: boolean
+		isHidden
+		lineageTag: c2cea0da-81d6-9203-31b9-15a74c01effa
+		summarizeBy: none
+		sourceColumn: in_analysis_window
+
+	partition DimDate = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "/DimDate.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+					Typed = Table.TransformColumnTypes(Blanks, {{"date", type date}, {"year", Int64.Type}, {"quarter", type text}, {"year_quarter", type text}, {"month_num", Int64.Type}, {"month_name", type text}, {"year_month", type text}, {"year_month_sort", Int64.Type}, {"month_start", type date}, {"weekday_num", Int64.Type}, {"weekday_name", type text}, {"is_weekend", type logical}, {"in_analysis_window", type logical}}, "en-US")
+				in
+					Typed
+

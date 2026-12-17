@@ -1,0 +1,57 @@
+/// Brazilian states with region and centroid coordinates.
+table DimState
+	lineageTag: bd6b8c12-71c0-d6e6-f244-63dace8b6960
+
+	column state_code
+		dataType: string
+		lineageTag: fe727302-ef58-0efd-a417-a0ecbc8b1042
+		summarizeBy: none
+		sourceColumn: state_code
+
+	column state_name
+		dataType: string
+		lineageTag: 9651a3a5-6189-66eb-9ff2-f19d59113bdb
+		dataCategory: StateOrProvince
+		summarizeBy: none
+		sourceColumn: state_name
+
+	column region
+		dataType: string
+		lineageTag: 3b0ac9e8-eb34-1bc5-bcf6-2e60232fd0c9
+		summarizeBy: none
+		sourceColumn: region
+
+	column map_location
+		dataType: string
+		isHidden
+		lineageTag: 7ddef9f0-4002-6626-a81d-61a758c5913b
+		summarizeBy: none
+		sourceColumn: map_location
+
+	column latitude
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: 36b8b7d6-bbdc-e73b-f14b-4417a04f78f2
+		dataCategory: Latitude
+		summarizeBy: none
+		sourceColumn: latitude
+
+	column longitude
+		dataType: double
+		formatString: #,##0.00
+		lineageTag: bad56cd2-a82b-46da-a4b7-5cc5d86d6b24
+		dataCategory: Longitude
+		summarizeBy: none
+		sourceColumn: longitude
+
+	partition DimState = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "/DimState.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+					Typed = Table.TransformColumnTypes(Blanks, {{"state_code", type text}, {"state_name", type text}, {"region", type text}, {"map_location", type text}, {"latitude", type number}, {"longitude", type number}}, "en-US")
+				in
+					Typed
+

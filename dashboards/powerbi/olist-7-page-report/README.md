@@ -4,7 +4,7 @@ A second, deeper Power BI report on the Olist Brazilian e-commerce dataset. It e
 
 ![Executive overview](screenshots/01-executive-overview.png)
 
-The window is the 20 complete months from January 2017 to August 2018 (96,203 delivered orders). The screenshots show the design target with the real figures; every KPI in the build guide lists the value Power BI should return.
+The window is the 20 complete months from January 2017 to August 2018 (96,203 delivered orders). The screenshots show the design target with the real figures.
 
 ## Pages
 
@@ -31,17 +31,19 @@ The window is the 20 complete months from January 2017 to August 2018 (96,203 de
 
 ```text
 olist-7-page-report/
-|-- README.md
-|-- dax/measures.dax            # 85 measures, loaded in one step through DAX query view
-|-- theme/olist-theme.json      # report theme: palette, fonts, card and visual defaults
-|-- theme/header-wave.png       # page header band (also as .svg)
+|-- Olist Marketplace Report.pbip             # open this in Power BI Desktop
+|-- Olist Marketplace Report.Report/          # 7 pages, 47 visuals, theme and page background
+|-- Olist Marketplace Report.SemanticModel/   # 10 tables, 9 relationships, 102 measures (TMDL)
+|-- dax/measures.dax            # the 85 core measures, for loading into another model
+|-- theme/                      # report theme, wave header and page background
 |-- scripts/build_model.py      # raw Olist CSVs -> 10 model-ready tables
+|-- scripts/gen_pbip.py         # regenerates the .pbip from the tables, measures and theme
 |-- data/                       # generated tables, ignored by Git (see data/README.md)
 |-- docs/BUILD_GUIDE.md         # model, relationships, measures, page-by-page layout
 `-- screenshots/                # the 7 pages
 ```
 
-## Build it
+## Open it
 
 1. Put the 9 raw Olist CSVs in `data/raw/` at the repository root (see [`data/raw/README.md`](../../../data/raw/README.md)).
 2. From the repository root, generate the model tables:
@@ -51,7 +53,11 @@ olist-7-page-report/
    python dashboards/powerbi/olist-7-page-report/scripts/build_model.py data/raw dashboards/powerbi/olist-7-page-report/data
    ```
 
-3. In Power BI Desktop, load the 10 CSVs, create the relationships, paste `dax/measures.dax` into DAX query view, apply `theme/olist-theme.json`, and build the pages. [`docs/BUILD_GUIDE.md`](docs/BUILD_GUIDE.md) walks through every step and lists the expected value of each KPI.
+3. Open `Olist Marketplace Report.pbip` in Power BI Desktop (2024 or later).
+4. Go to **Transform data > Edit parameters** and set `DataFolder` to the full path of this folder's `data` directory, using forward slashes (for example `C:/Projects/EcommerceDataPlatforms/dashboards/powerbi/olist-7-page-report/data`). Click **Apply changes**, then **Refresh**.
+5. Check the first card: Delivered GMV should read R$ 15.38M. [`docs/BUILD_GUIDE.md`](docs/BUILD_GUIDE.md) lists the expected value of every KPI.
+
+The report filter keeps the 20 complete months (January 2017 to August 2018). The cohort table is loaded for cohorts from January 2017 to February 2018, so every cohort has had time to return. Seventeen helper measures in the `09 Visual helpers` folder hold the top-N cut-offs and minimum-order rules that the charts use. The geography page uses a ranked state chart rather than a map, because map visuals must first be enabled in Power BI's security options.
 
 ## Model
 
