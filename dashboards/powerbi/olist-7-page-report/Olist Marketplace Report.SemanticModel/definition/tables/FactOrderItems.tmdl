@@ -1,0 +1,165 @@
+/// One row per item in an order, keyed to product, seller and customer.
+table FactOrderItems
+	lineageTag: 9e6f6511-245f-38d4-943f-6f72a1a512d2
+
+	column order_id
+		dataType: string
+		isHidden
+		lineageTag: d3e4459b-6ed4-ae03-be97-a54f466074ed
+		summarizeBy: none
+		sourceColumn: order_id
+
+	column order_item_id
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 3e6e1a6d-988e-a042-3d90-65dc7089f467
+		summarizeBy: none
+		sourceColumn: order_item_id
+
+	column product_id
+		dataType: string
+		isHidden
+		lineageTag: 3fa46bd3-7c44-f56e-0256-92352a476944
+		summarizeBy: none
+		sourceColumn: product_id
+
+	column seller_id
+		dataType: string
+		isHidden
+		lineageTag: 6dce39e6-d661-d420-6dfb-ae80d02bdf6e
+		summarizeBy: none
+		sourceColumn: seller_id
+
+	column customer_key
+		dataType: string
+		isHidden
+		lineageTag: ac5f3ae2-eba5-9606-c12c-6eb97a6a1d1a
+		summarizeBy: none
+		sourceColumn: customer_key
+
+	column purchase_date
+		dataType: dateTime
+		formatString: dd mmm yyyy
+		isHidden
+		lineageTag: 8b999cdc-1766-a3b1-b7e2-870db5bfccc5
+		summarizeBy: none
+		sourceColumn: purchase_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column order_status
+		dataType: string
+		lineageTag: fdf10568-e1e9-fa21-91cf-c5467174fb4b
+		summarizeBy: none
+		sourceColumn: order_status
+
+	column is_delivered
+		dataType: boolean
+		isHidden
+		lineageTag: a77f11d2-01cd-f87b-739e-344006161a67
+		summarizeBy: none
+		sourceColumn: is_delivered
+
+	column price
+		dataType: decimal
+		formatString: R$ #,##0.00
+		isHidden
+		lineageTag: e86ea531-373f-e66d-63a3-35226ec88ed9
+		summarizeBy: none
+		sourceColumn: price
+
+	column freight_value
+		dataType: decimal
+		formatString: R$ #,##0.00
+		isHidden
+		lineageTag: 2ce152cd-dce0-abd6-d6da-506003f786c5
+		summarizeBy: none
+		sourceColumn: freight_value
+
+	column item_value
+		dataType: decimal
+		formatString: R$ #,##0.00
+		isHidden
+		lineageTag: cc0f2b47-ebb1-24d5-cb57-d971b368b52c
+		summarizeBy: none
+		sourceColumn: item_value
+
+	column shipping_limit_date
+		dataType: dateTime
+		formatString: dd mmm yyyy hh:nn
+		isHidden
+		lineageTag: 79ffc0d9-9083-586a-1dde-9620868c7f50
+		summarizeBy: none
+		sourceColumn: shipping_limit_date
+
+		annotation UnderlyingDateTimeDataType = DateTime
+
+	column seller_shipped_late
+		dataType: boolean
+		isHidden
+		lineageTag: 1a2956e4-cf38-89d9-5d75-601d03b8dcc4
+		summarizeBy: none
+		sourceColumn: seller_shipped_late
+
+	column order_review_score
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		lineageTag: 383084cb-55ae-5567-6584-36a407c11e22
+		summarizeBy: none
+		sourceColumn: order_review_score
+
+	column order_delivered_late
+		dataType: boolean
+		isHidden
+		lineageTag: b7526a67-d037-6bf3-ff48-8937d3b36d57
+		summarizeBy: none
+		sourceColumn: order_delivered_late
+
+	column delivery_days
+		dataType: double
+		formatString: #,##0.00
+		isHidden
+		lineageTag: 967ac144-d7ed-cd09-e397-6b4e45a6f870
+		summarizeBy: none
+		sourceColumn: delivery_days
+
+	column customer_state
+		dataType: string
+		isHidden
+		lineageTag: 9ed54951-1706-779f-9f28-24b979630a36
+		summarizeBy: none
+		sourceColumn: customer_state
+
+	column seller_state
+		dataType: string
+		isHidden
+		lineageTag: a05bff6d-cb1c-5bd7-a9a5-eb1e8a7feb4a
+		summarizeBy: none
+		sourceColumn: seller_state
+
+	column is_same_state
+		dataType: boolean
+		isHidden
+		lineageTag: 6bb6ba28-9a06-88b5-c409-8dbc06710d46
+		summarizeBy: none
+		sourceColumn: is_same_state
+
+	column ship_route
+		dataType: string
+		lineageTag: e682befe-ba25-693e-5a54-4679f52b190a
+		summarizeBy: none
+		sourceColumn: ship_route
+
+	partition FactOrderItems = m
+		mode: import
+		source =
+				let
+					Source = Csv.Document(File.Contents(DataFolder & "/FactOrderItems.csv"), [Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+					Promoted = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+					Blanks = Table.ReplaceValue(Promoted, "", null, Replacer.ReplaceValue, Table.ColumnNames(Promoted)),
+					Typed = Table.TransformColumnTypes(Blanks, {{"order_id", type text}, {"order_item_id", Int64.Type}, {"product_id", type text}, {"seller_id", type text}, {"customer_key", type text}, {"purchase_date", type date}, {"order_status", type text}, {"is_delivered", type logical}, {"price", Currency.Type}, {"freight_value", Currency.Type}, {"item_value", Currency.Type}, {"shipping_limit_date", type datetime}, {"seller_shipped_late", type logical}, {"order_review_score", type number}, {"order_delivered_late", type logical}, {"delivery_days", type number}, {"customer_state", type text}, {"seller_state", type text}, {"is_same_state", type logical}, {"ship_route", type text}}, "en-US")
+				in
+					Typed
+
