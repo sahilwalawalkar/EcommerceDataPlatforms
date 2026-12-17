@@ -10,6 +10,7 @@ An end-to-end analytics project built with Python, PostgreSQL, SQL, and Power BI
 - PostgreSQL warehouse with customer, product, seller, date, and order-item tables
 - Business analysis for GMV, order volume, customers, sellers, delivery, and reviews
 - Source-controlled Power BI Project (`.pbip`) with four interactive pages
+- A second, seven-page Power BI report with RFM segmentation, cohort retention, geography and a seller scorecard ([`dashboards/powerbi/olist-7-page-report`](dashboards/powerbi/olist-7-page-report/))
 - Credentials and generated datasets excluded from version control
 
 ## Repository structure
