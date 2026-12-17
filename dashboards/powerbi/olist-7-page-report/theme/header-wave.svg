@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="104" viewBox="0 0 1280 104">
+  <defs>
+    <pattern id="wave" width="96" height="40" patternUnits="userSpaceOnUse">
+      <rect width="96" height="40" fill="#0F2E2C"/>
+      <path d="M0 20 C12 4 36 4 48 20 S84 36 96 20 V40 H0Z" fill="#174541"/>
+    </pattern>
+    <linearGradient id="fade" x1="0" x2="1" y1="0" y2="0">
+      <stop offset="0.3" stop-color="#0F2E2C" stop-opacity="1"/>
+      <stop offset="0.7" stop-color="#0F2E2C" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#0F2E2C" stop-opacity="0.25"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="104" fill="url(#wave)"/>
+  <rect width="1280" height="104" fill="url(#fade)"/>
+  <rect x="24" y="0" width="56" height="4" rx="2" fill="#E2B13C"/>
+</svg>
